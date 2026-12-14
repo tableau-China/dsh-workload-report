@@ -1372,6 +1372,103 @@ function Kpis({ data, t, rangeLabel = "" }) {
 }
 
 /**
+ * 工作方式徽章（2.7.0）：KPI 下方一行，把 snapshot 里「已经算好但没显示」的工作方式信号汇总出来。
+ * 全部零冷读：只读 present(aggregate(...)) 的字段与 snapshot 的运行时状态，不触发 readSession、不换索引。
+ * 没有数据的徽章不渲染（宁缺毋滥），每个徽章带原生 title 说明口径。
+ */
+function WorkstyleBadges({ data, t }) {
+  const totals = data.totals ?? {};
+  const badges = [];
+  const subagent = totals.subagentSessions ?? 0;
+  if (subagent > 0) {
+    badges.push({
+      key: "badge.subagent",
+      text: t("badge.subagent", { subagent: formatInt(subagent), total: formatInt(totals.sessions ?? 0) }),
+      tip: t("badge.subagent.tip"),
+      tone: "info",
+    });
+  }
+  // 思考强度：byModel[].efforts 汇总（来自 request/header 的 reasoningEffort）
+  const efforts = (data.byModel ?? []).reduce((acc, item) => {
+    for (const [tier, count] of Object.entries(item.efforts ?? {})) {
+      acc[tier] = (acc[tier] ?? 0) + (Number(count) || 0);
+    }
+    return acc;
+  }, {});
+  const effortCount = Object.values(efforts).reduce((sum, count) => sum + count, 0);
+  if (effortCount > 0) {
+    badges.push({
+      key: "badge.effort",
+      text: t("badge.effort", { count: formatInt(effortCount), tiers: formatInt(Object.keys(efforts).length) }),
+      tip: t("badge.effort.tip"),
+      tone: "info",
+    });
+  }
+  // 多渠道：有请求的供应商渠道数（同一模型走不同网关会分渠道统计）
+  const providers = (data.byProvider ?? []).filter((item) => (item.requests ?? 0) > 0);
+  if (providers.length > 1) {
+    badges.push({
+      key: "badge.provider",
+      text: t("badge.provider", { count: formatInt(providers.length) }),
+      tip: t("badge.provider.tip"),
+      tone: "info",
+    });
+  }
+  // 速度覆盖：上报首字时间的步数占比（覆盖低时速度指标不可信）
+  const speed = data.derived?.speedCoverage;
+  const speedSteps = speed?.steps ?? 0;
+  if (speedSteps > 0) {
+    const covered = (speed.speedSteps ?? 0) / speedSteps;
+    badges.push({
+      key: "badge.speedCoverage",
+      text: t("badge.speedCoverage", { percent: formatPercent(covered) }),
+      tip: t("badge.speedCoverage.tip"),
+      tone: covered >= 0.9 ? "info" : "off",
+    });
+  }
+  // 运行时功能状态：AI 画像 / 多设备同步 / 余额 chip（只在 state 存在时显示）
+  const aiProfile = data.diagnostics?.aiProfile;
+  if (aiProfile) {
+    const on = aiProfile.enabled !== false && (aiProfile.lastAt ?? 0) > 0;
+    badges.push({
+      key: "badge.aiProfile",
+      text: t("badge.aiProfile", { state: on ? t("badge.aiProfile.on") : t("badge.aiProfile.off") }),
+      tip: t("badge.aiProfile.tip"),
+      tone: on ? "info" : "off",
+    });
+  }
+  const sync = data.diagnostics?.sync;
+  if (sync) {
+    const on = sync.enabled === true;
+    badges.push({
+      key: "badge.sync",
+      text: t("badge.sync", { state: on ? t("badge.state.on") : t("badge.state.off") }),
+      tip: t("badge.sync.tip"),
+      tone: on ? "info" : "off",
+    });
+  }
+  if (data.balance) {
+    const on = data.balance.enabled === true;
+    badges.push({
+      key: "badge.balance",
+      text: t("badge.balance", { state: on ? t("badge.state.on") : t("badge.state.off") }),
+      tip: t("badge.balance.tip"),
+      tone: on ? "info" : "off",
+    });
+  }
+  if (badges.length === 0) return null;
+  return (
+    <div className="wl-workstyle" data-kind="workstyle">
+      {badges.map((badge) => (
+        <span className="wl-ws-badge" key={badge.key} data-badge={badge.key} data-tone={badge.tone} title={badge.tip}>
+          {badge.text}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/**
  * 骨架屏：内存缓存未命中时**立即**把整块卡片布局摆出来（KPI / 图表容器 / 表格框），
  * 只有数值位显示「加载中…」；数据到达后由真实视图原地替换（不整屏转圈、不跳版）。
  */
@@ -1972,6 +2069,7 @@ function Overlay({ control }) {
                 onOpenSync={() => setSyncOpen(true)}
               />
               <Kpis data={state.data} t={t} rangeLabel={t(rangeKey)} />
+              <WorkstyleBadges data={state.data} t={t} />
               <div className="wl-tabs">
                 {["byDay", "model", "byWorkspace", "bySession"].map((key) => (
                   <button key={key} type="button" className="wl-tab" data-active={tab === key} onClick={() => setTab(key)}>

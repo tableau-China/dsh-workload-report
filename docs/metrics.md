@@ -33,6 +33,7 @@
 | 区间起点（四档同一套） | `from = max(窗口起点, 最早活跃日)`：窗口起点 = 今天 −(N−1) 天；「全部」的窗口只是 3650 天兜底上界，有历史时直接取最早活跃日；`to` 恒为今天 | 历史比窗口长 → 用窗口起点（近 7/30/90 天仍是 7/30/90 天）；历史不足 N 天 → 与「全部」一样从第一天活跃开始算，所以「活跃天数」分母永远是真实跨度（新账号选近 30 天显示 `3/3 天`）。显式 `from`/`to` 与画像的固定窗口（`anchorToActivity: false`）不截短 |
 | 日历热力图 | 固定展示「最早活跃日 → 今天」的全部历史，颜色 5 档＝活跃时长（相对最大活跃日） | 不受顶部区间筛选影响；右侧横条为各周几累计活跃时长 |
 | 工作区 | `SessionHeader.cwd` 的目录名，可用 `workspaceAliases` 换显示名 | 「未知工作区」不计入"覆盖工作区数" |
+| 工作方式徽章（2.7.0） | 子代理 = 有子代理参与的会话数 / 会话总数；思考强度 = `Σ byModel[].efforts`（带 `reasoningEffort` 的模型请求数与档位数）；渠道 = 有请求的 `byProvider` 条数；速度覆盖 = `derived.speedCoverage.speedSteps / steps`；AI 画像 = `diagnostics.aiProfile.enabled !== false && lastAt > 0`；同步 = `diagnostics.sync.enabled`；余额 = `balance.enabled` | **全部来自 snapshot 已有字段**，零冷读、不换索引；没有数据的徽章不渲染；「未生成 / 未开启」是状态提示（弱化样式），**不当成指标值**，也不写 0 |
 
 ## 时刻分析：Token 与人类消息（0.6.5）
 

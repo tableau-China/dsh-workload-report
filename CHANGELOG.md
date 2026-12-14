@@ -4,6 +4,7 @@
 
 | 版本 | 日期 | npm | 一句话 |
 | --- | --- | --- | --- |
+| **2.7.0** | 2026-12-14 | 待发布 | **工作方式徽章**：KPI 下方一行汇总子代理 / 思考强度 / 多渠道 / 速度覆盖 / AI 画像 / 同步 / 余额；适配 DSH 0.3.0-rc.1 |
 | **2.6.0** | 2026-11-10 | 待发布 | **8 张 KPI + sparkline**：每轮自主步骤、4 列等宽、跟随日期筛选、日历总结条 + **移除 HTML 报告** |
 | **2.5.2** | 2026-11-10 | 待发布 | **恢复导出 HTML 报告**：入口恢复 + 跟随设备筛选 + 报告重新对齐 9 KPI / 三列 bar / 8 语言 |
 | **2.5.1** | 2026-11-10 | 待发布 | **Bug 修复**：V4.1 Flash/Pro 补价、模型列表同名消歧、官方账户与 API Key 分桶显示 |
@@ -48,6 +49,41 @@
 > 0.7.0 / 0.7.1 的工作已并入 1.0.0，**不再单独发版**；详见各版本条目。
 > 1.1.0 的多设备同步工作已并入 2.0.0，**不再单独发版**；2.0.0 同时包含一轮样式 / 布局调整（语义化版本：新增能力 + 界面与口径调整）。
 > 2.0.2 的同步设置布局重做**并入 2.0.3**，不再单独发版。
+
+## v2.7.0（2026-12-14）— 工作方式徽章 + 适配 DSH 0.3.0
+
+**背景**：v2.6.0 之后 DSH 从 0.2.2 跨到 0.3.0（中间隔 0.2.2-rc.4/rc.5、0.2.3-alpha.1–4、0.3.0-alpha.1）。
+本轮先补一个「看板能一眼看到工作方式」的小功能，同时用隔离实例在 **0.3.0-rc.1** 上验证插件仍可用。
+
+### 1. 工作方式徽章（KPI 下方一行）
+
+- 新增 `WorkstyleBadges`：在 8 张 KPI 卡下方、页签上方渲染一行徽章，汇总「怎么用 AI 干活的」：
+  **子代理数**、**思考强度**、**供应商渠道数**、**速度数据覆盖**、**AI 画像**、**多设备同步**、**余额 chip**。
+- **全部零冷读**：数据只来自 `present(aggregate(...))` 的已有字段（`totals.subagentSessions`、
+  `byModel[].efforts`、`byProvider`、`derived.speedCoverage`、`diagnostics.aiProfile` / `diagnostics.sync`、`balance`），
+  **不触发 `readSession`、不换索引、不新增接口**。
+- **宁缺毋滥**：没有数据的徽章不渲染；整行无内容时不占位。每个徽章带原生 `title` 说明口径。
+- 样式走宿主主题 token（`--dsw-alias-*`）；`data-tone="off"` 的徽章用次级文字色弱化（AI 画像「未生成」、同步/余额「未开启」）。
+- 8 语言同步 **18 个 `badge.*` 键**（含 AI 画像专用的「已生成 / 未生成」）；`test/verify.mjs` 补结构断言
+  （位置在 KPI 之后页签之前、数据来源、零冷读、无数据不渲染、样式 token、状态词显式字面量）。
+
+### 2. 适配 DSH 0.3.0
+
+- 用隔离实例（`test/e2e-boot.sh` + 真实投影数据）在 **DSH 0.3.0-rc.1** 上验证：面板打开、
+  KPI / 日历热力图 / 模型环形图 / 时刻分析 / 工作区占比全部正常渲染，Host 侧索引持续更新。
+- `engines.dsh` 保持 `>=0.2.1-alpha.0` 不设上限；已显式验证 0.2.2-rc.1 / rc.2 / rc.3 / rc.5 与 **0.3.0-rc.1**。
+- DSH 0.2.3-alpha.2 起客户端运行时升级到 React 19：插件客户端只用 `useSyncExternalStore` 等稳定 API，实测正常。
+
+### 3. 验证
+
+- `node build.mjs && npm test` 全绿（**384 键**、11 个源码文件；含 8 语言 i18n 与死键检查）。
+- `test/check-release.mjs`：2.7.0 四处一致。
+- 隔离实例真实浏览器截图：徽章 7 项（子代理 6/61、思考强度 93 次 · 4 档、4 个渠道、
+  速度覆盖 99.9%、AI 画像未生成、多设备同步未开启、余额未开启）。
+
+### 4. 未做（后续）
+
+- PNG 一键分享、周期对比、子代理谱系（`parentSession`）—— 见 `docs/roadmap.md` 与 `docs/roadmap-v2.7-plus.md`。
 
 ## v2.6.0（2026-11-10）— 8 张等宽 KPI + sparkline + 日历总结条 + 移除 HTML 报告
 
@@ -211,7 +247,7 @@
 - **npm 首页修复**：npm 用 glob `{README,README.*}` 选 README，根目录同时存在 `README.zh-CN.md` 时会**选中中文**（实测 npm 上 2.4.1 的 `readmeFilename` 就是 `README.zh-CN.md`）。现在中文及其它语言 README 全部移到 `docs/i18n/`，根目录只留英文 `README.md`，npm 首页固定英文；各语言落地页从英文 README 顶部语言导航进入。
 - **8 语言搜索落地页**：`docs/i18n/README.{zh-CN,ja,de,fr,es,ru,pt}.md`，每页含本地化标题 / 关键词句 / 截图 / 安装 / 语言互链，覆盖「DeepSeek Harness 插件 / トークン使用量 / Token-Nutzung……」等本地搜索词。
 - **市场与目录元数据**：`docs/i18n/marketplace.<lang>.json`（8 语言 title/tagline/description/keywords）、`docs/distribution/awesome-dsh-plugin.yml`（awesome-dsh-plugin 收录 PR 文件）、`docs/distribution/marketplace-index.json`（format-1 插件索引）、`assets/icon-180.png`（市场卡片图标）。
-- **npm 元数据**：description 重写为可搜索的一句话；keywords 从 23 个扩到 40 个（含 `token-usage`、`ai-coding`、`developer-productivity` 与 6 种本地语言词）；新增 `engines.dsh = ">=0.2.1-alpha.0"`（**不设上限**：DSH 升级到新的 0.x 时，不会因为版本范围把插件拒之门外；已测试 0.2.1-alpha.2 / 0.2.2-rc.1，README「兼容性」注明：更高版本允许加载但未显式验证）。
+- **npm 元数据**：description 重写为可搜索的一句话；keywords 从 23 个扩到 40 个（含 `token-usage`、`ai-coding`、`developer-productivity` 与 6 种本地语言词）；新增 `engines.dsh = ">=0.2.1-alpha.0"`（**不设上限**：DSH 升级到新的 0.x 时，不会因为版本范围把插件拒之门外；已测试 0.2.1-alpha.2 / 0.2.2-rc.1 / 0.2.2-rc.2 / 0.2.2-rc.3 / 0.2.2-rc.5，README「兼容性」注明：更高版本允许加载但未显式验证）。
 - **文档**：新增 [docs/discoverability.md](./docs/discoverability.md)（渠道地图、8 语言关键词矩阵、投稿清单、90 天节奏、度量与红线）与 `docs/distribution/` 发布资产；README 增加 FAQ（长尾搜索词）与「适合谁」。
 
 ### 5. 兼容性与限制

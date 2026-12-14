@@ -1,7 +1,7 @@
 # Workload Report for DSH
 
 > **See your effort and your token spend on the same picture** — by **date** and by **workspace**: a calendar heatmap, time-of-day analysis, workspace share, model usage, and per-KPI sparklines that follow the date range.
-> A DeepSeek Harness (DSH) plugin. Current version: **2.6.0**.
+> A DeepSeek Harness (DSH) plugin. Current version: **2.7.0**.
 
 [![npm](https://img.shields.io/npm/v/dsh-workload-report?style=flat-square&logo=npm)](https://www.npmjs.com/package/dsh-workload-report)
 [![license](https://img.shields.io/github/license/tableau-China/dsh-workload-report?style=flat-square)](./LICENSE)
@@ -73,6 +73,7 @@ The plugin has **no language setting of its own**: the dashboard, the AI-profile
 ## Features
 
 - **Eight KPIs (4 columns × 2 rows, all equal width)**: cumulative active time (**net active**, waiting shown on a second line), total tokens (full integer you can verify), model-time share, **steps per turn** (`steps / turns` — how many steps the AI runs per human turn), **conversations / turns** (one merged card, **steps no longer shown**), average output per request, **output speed tok/s** (subtitle = TTFT), and cache-read share. Each card carries a **sparkline** of its daily values over the selected range (7 / 30 / 90 days / all time); see [docs/metrics.md](./docs/metrics.md).
+- **Workstyle badges (2.7.0)**: a single row under the KPIs summarises *how* you use DSH — subagent share, reasoning-effort calls, provider channels, speed-data coverage, AI profile, device sync and the balance chip. Every value comes from the existing snapshot: **no extra `readSession`, no index rebuild, no new API**. Badges without data are not rendered, and each one explains its definition in a native tooltip.
 - **Daily usage trend**: calendar heatmap (Mon–Sun × Year-Week, colour and bar height = active time) or a bar chart; weekends use a different colour, the peak bar is always labelled, and every calendar cell, bar, weekday total and axis label has its own tooltip.
 - **Time of day**: bars default to **token output** (switchable to **turns**); the dots above the bars show **human-message density**. Peak bars are highlighted and labelled; the legend sits on one row.
 - **Workspace share**: Top 6 + others donut, switchable between **time** and **tokens**.
@@ -85,6 +86,12 @@ The plugin has **no language setting of its own**: the dashboard, the AI-profile
 - **Theme and locale aware**: **data visualisation uses the Tableau 10 palette** (`src/palette.js`); UI chrome (buttons / tabs / links) keeps host theme tokens (`--dsw-*`) so it follows the harness light/dark theme. The dashboard, AI profile and sync dialogs are **localised into all 8 languages** shipped by DSH 0.2.2 (English, Chinese, Japanese, Spanish, French, German, Russian, Brazilian Portuguese) and follow the host language live — see [Languages](#languages).
 - **AI user profile (included by default, manual trigger)**: a dedicated top-level tab at the **right end of the navigation** (blue-tinted, distinct from the other tabs); the Top sessions tab keeps its sessions table only. It shows a three-line notice first and calls the model only after you click Generate. It generates a headline + 4–6 numeric dimensions + 2–3 advice items + risk from **aggregate statistics only** (window = max(current range, 30 days)) — never conversations, titles, or paths. The same statistics fingerprint reuses the disk cache; any failure falls back to deterministic local rules. See [AI user profile](#ai-user-profile).
 - **Fast open**: opening the panel triggers **zero** event-log reads (`readSession`); cold open 25 ms, warm open ~1 ms (measured on an isolated instance). Model folding is driven by background timers, never by opening the panel.
+
+## What's new in 2.7.0
+
+- **Workstyle badges.** One row under the eight KPIs answers "how do I actually work with the AI?": subagent share (`6/61`), reasoning-effort calls (`93 calls · 4 tiers`), provider channels, speed-data coverage, AI profile, device sync and the balance chip. All values are read from the snapshot the dashboard already has — zero extra event-log reads, no index version change.
+- **Badges appear only when they mean something.** No subagents in range, no badge; nothing to show, no empty row. Each badge carries a native tooltip with its definition, and "off" states (profile not generated, sync not enabled, balance off) are rendered in a muted tone instead of pretending to be data.
+- **Verified on DSH 0.3.0-rc.1.** DSH moved from 0.2.2 to 0.3.0 (React 19 runtime) in the meantime; the dashboard was re-checked on an isolated instance with real projection data — panel opens, charts render, the host-side index keeps updating. `engines.dsh` stays `>=0.2.1-alpha.0` with no upper bound.
 
 ## What's new in 2.6.0
 
@@ -367,7 +374,7 @@ CI runs `build.mjs` + `verify.mjs`, and fails if the committed `lib/client.js` d
 
 ## Compatibility
 
-- DSH `0.2.x`, **including `alpha` prereleases** (developed and verified against `@deepseek-ai/dsh@0.2.1-alpha.2` and `0.2.2-rc.1`). The manifest declares `engines.dsh >= 0.2.1-alpha.0` with **no upper bound**, so upgrading DSH to a newer 0.x build does not exclude the plugin by version range; newer versions are allowed to load but only the versions above are explicitly verified. The plugin depends only on official interfaces (`sessionProjections` / `sessionProjectionCache` / `sessionQuery`) and Node built-ins, never on internal file formats.
+- DSH `0.2.x` and `0.3.x`, **including `alpha` / `rc` prereleases** (developed and verified against `@deepseek-ai/dsh@0.2.1-alpha.2`, `0.2.2-rc.1`, `0.2.2-rc.2`, `0.2.2-rc.3`, `0.2.2-rc.5` and **`0.3.0-rc.1`**). The manifest declares `engines.dsh >= 0.2.1-alpha.0` with **no upper bound**, so upgrading DSH to a newer build does not exclude the plugin by version range; newer versions are allowed to load but only the versions above are explicitly verified. The plugin depends only on official interfaces (`sessionProjections` / `sessionProjectionCache` / `sessionQuery`) and Node built-ins, never on internal file formats.
 - The first launch cold-reads historical sessions whose projection checkpoints are missing; the API returns progressively filled data with `indexing: true`, and restarts reuse the persisted index.
 - Very early **v0-format sessions** may not be migratable/readable by the current harness. They are excluded from statistics and the UI reports how many.
 

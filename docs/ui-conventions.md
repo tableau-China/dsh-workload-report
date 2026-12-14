@@ -20,6 +20,7 @@
 | `hourTokensNote` | `src/client/hour-status.js` | 时刻图 legend 右侧状态文案判据 | 时刻分析（running / idle / 隐藏三态） |
 | `sectorPath` | `src/sector-path.js` | 环形图扇区几何 | 工作区 / 模型环形图 |
 | `ProfileCard` | `src/client/profile-card.jsx` | AI 用户画像卡片（CardHead + `.wl-hint` / `.wl-status`，不另造卡片头） | 主要会话页右列（与会话表同一 grid 行；<=1080px 堆叠） |
+| `WorkstyleBadges` | `src/client/index.jsx` | 工作方式徽章：KPI 下方一行（`data-kind="workstyle"`），数据全部来自 snapshot 现有字段；没有数据的徽章不渲染 | 全局（KPI 之后、页签之前，所有页签共用） |
 
 ## 1b. 浮层与表单与版本号（2.0.2）
 

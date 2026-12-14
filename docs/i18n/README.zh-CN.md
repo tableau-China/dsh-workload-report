@@ -1,7 +1,7 @@
 # DSH 工作量报告
 
 > **把「我的付出」和「Token 消耗」放在同一张图上**——按**日期**与**工作区**看清时间投入到哪、Token 花在哪：日历热力图、时刻分析、工作区占比、模型用量，以及**跟随日期区间的每个 KPI 迷你趋势线**。
-> DeepSeek Harness（DSH）插件。当前版本：**2.6.0**。
+> DeepSeek Harness（DSH）插件。当前版本：**2.7.0**。
 
 [![npm](https://img.shields.io/npm/v/dsh-workload-report?style=flat-square&logo=npm)](https://www.npmjs.com/package/dsh-workload-report)
 [![license](https://img.shields.io/github/license/tableau-China/dsh-workload-report?style=flat-square)](../../LICENSE)
@@ -363,7 +363,7 @@ CI 会跑 `build.mjs` + `verify.mjs`，并校验入库的 `lib/client.js` 与源
 
 ## 兼容性
 
-- DSH `0.2.x`，**含 `alpha` 预发布版**（开发与验证基于 `@deepseek-ai/dsh@0.2.1-alpha.2` 与 `0.2.2-rc.1`）。manifest 声明 `engines.dsh >= 0.2.1-alpha.0` 且**不设上限**：升级到新的 0.x 时不会因为版本范围把插件拒之门外；更高版本允许加载，但只有上面两个版本是显式验证过的。插件只依赖官方接口（`sessionProjections` / `sessionProjectionCache` / `sessionQuery`）与 Node 内置模块，不碰内部文件格式。
+- DSH `0.2.x`，**含 `alpha` 预发布版**（开发与验证基于 `@deepseek-ai/dsh@0.2.1-alpha.2`、`0.2.2-rc.1`、`0.2.2-rc.2`、`0.2.2-rc.3` 与 `0.2.2-rc.5`）。manifest 声明 `engines.dsh >= 0.2.1-alpha.0` 且**不设上限**：升级到新的 0.x 时不会因为版本范围把插件拒之门外；更高版本允许加载，但只有上面列出的版本是显式验证过的。插件只依赖官方接口（`sessionProjections` / `sessionProjectionCache` / `sessionQuery`）与 Node 内置模块，不碰内部文件格式。
 - 首次启动会对投影检查点未命中的历史会话做一次冷读；期间接口返回逐步填充的数据并带 `indexing: true`，结果落盘后重启即复用。
 - 极早期的 **v0 格式会话**可能无法被当前 Harness 迁移 / 读取；这类会话不计入统计，界面会写明数量。
 

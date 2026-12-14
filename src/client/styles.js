@@ -119,6 +119,16 @@ export const STYLES = `
 /* sparkline：跟随日期筛选的逐日趋势（纯内联 SVG，无脚本、无外部资源） */
 .wl-kpi-spark { grid-area: spark; align-self: center; display: block; width: 100%; height: 38px; overflow: visible; }
 .wl-kpi-spark-empty { grid-area: spark; align-self: center; color: var(--dsw-alias-label-tertiary, #6b7280); font-size: 12px; }
+/* 工作方式徽章（2.7.0）：KPI 下方一行，汇总「怎么用 AI 干活的」；没有数据的徽章不渲染，避免噪音 */
+.wl-workstyle { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: -8px 0 16px; }
+.wl-ws-badge {
+  display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+  font-size: 11.5px; line-height: 1.4; white-space: nowrap;
+  color: var(--dsw-alias-label-secondary, #4a5560);
+  background: var(--dsw-alias-bg-layer-2, #f7f8fa);
+  border: 1px solid var(--dsw-alias-border-l2, #eceef1);
+}
+.wl-ws-badge[data-tone="off"] { color: var(--dsw-alias-label-tertiary, #6b7280); background: transparent; }
 .wl-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--dsw-alias-border-l2, #e5e7eb); margin-bottom: 14px; }
 .wl-tab[data-align="end"] {
   margin-left: auto;

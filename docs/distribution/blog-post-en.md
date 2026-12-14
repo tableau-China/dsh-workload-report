@@ -77,7 +77,7 @@ dsh plugin --profile web add github:tableau-China/dsh-workload-report#main
 
 In **DSH Desktop**: Settings → Plugins → search `dsh-workload-report`. Restart after installing; the entry appears at the bottom of the sidebar.
 
-Requirements: DSH 0.2.x (verified on 0.2.1-alpha.2 and 0.2.2-rc.1), Node.js ≥ 22.
+Requirements: DSH 0.2.x (verified on 0.2.1-alpha.2, 0.2.2-rc.1, 0.2.2-rc.2, 0.2.2-rc.3 and 0.2.2-rc.5), Node.js ≥ 22.
 
 ## Under the hood (short version)
 

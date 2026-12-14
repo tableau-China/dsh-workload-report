@@ -3844,6 +3844,39 @@ bootSync.seq = 1;
     ok(/type="text"[\s\S]{0,200}data-setting="path"/.test(view), "UI：路径用文本框（非只读 code）");
   }
 
+  // —— 2.7.0：工作方式徽章（档①，零冷读；数据全部来自已有 snapshot 字段）——
+  {
+    const clientIndex = await readFile(new URL("../src/client/index.jsx", import.meta.url), "utf8");
+    const stylesText = await readFile(new URL("../src/client/styles.js", import.meta.url), "utf8");
+    ok(/function WorkstyleBadges\(/.test(clientIndex), "徽章：新增 WorkstyleBadges 组件");
+    // 位置：KPI 之后、页签之前（跨页签的全局一行）
+    const kpisAt = clientIndex.indexOf("<Kpis data={state.data}");
+    const badgesAt = clientIndex.indexOf("<WorkstyleBadges data={state.data}");
+    const tabsAt = clientIndex.indexOf('<div className="wl-tabs">');
+    ok(kpisAt > 0 && badgesAt > kpisAt && tabsAt > badgesAt, "徽章：位置在 KPI 之后、页签之前");
+    // 零冷读：组件块里不碰 readSession / 网络请求
+    const defAt = clientIndex.indexOf("function WorkstyleBadges");
+    const block = clientIndex.slice(defAt, defAt + 4000);
+    ok(!/readSession|fetch\(|window\.open/.test(block), "徽章：不触发 readSession / 网络请求（零冷读）");
+    ok(block.includes("subagentSessions"), "徽章：子代理数来自 totals.subagentSessions");
+    ok(block.includes("efforts"), "徽章：思考强度来自 byModel[].efforts");
+    ok(block.includes("byProvider"), "徽章：多渠道来自 byProvider");
+    ok(block.includes("speedCoverage"), "徽章：速度覆盖来自 derived.speedCoverage");
+    ok(block.includes("aiProfile") && block.includes("diagnostics?.sync") && block.includes("data.balance"), "徽章：运行时状态来自 diagnostics.aiProfile / diagnostics.sync / balance");
+    // 宁缺毋滥：没有数据时整行不渲染
+    ok(/badges\.length === 0\) return null/.test(block), "徽章：没有数据时不渲染整行");
+    // 样式走宿主主题 token，不写死色值
+    const badgeRule = /\.wl-ws-badge \{[^}]*\}/s.exec(stylesText)?.[0] ?? "";
+    ok(badgeRule.length > 0 && /var\(--dsw-alias-/.test(badgeRule), "样式：徽章复用宿主主题 token", badgeRule);
+    // 8 语言：16 个 badge.* 键齐全，且状态词显式字面量（i18n 死键检查依赖静态引用）
+    const badgeKeys = Object.keys(zh).filter((key) => key.startsWith("badge."));
+    eq(badgeKeys.length, 18, "文案：8 语言同步 18 个 badge.* 键");
+    ok(["badge.state.on", "badge.state.off"].every((key) => key in zh && key in en), "文案：状态词（已开启/未开启）8 语言齐全");
+    ok(["badge.aiProfile.on", "badge.aiProfile.off"].every((key) => key in zh && key in en), "文案：AI 画像状态词（已生成/未生成）8 语言齐全");
+    ok(block.includes('t("badge.state.on")') && block.includes('t("badge.state.off")'), "文案：状态词用显式字面量（避免动态键被判死键）");
+    ok(block.includes('t("badge.aiProfile.on")') && block.includes('t("badge.aiProfile.off")'), "文案：AI 画像状态词用显式字面量");
+  }
+
 }
 
 // ---------------------------------------------------------------- 16) 版本号 / 文案对齐（布局调整后）
